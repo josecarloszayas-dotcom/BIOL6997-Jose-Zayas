@@ -26,6 +26,8 @@ library(coin)
 ## ANOVA
 <br>
 
+
+
 ### Land Use and Insect Diversity
 - Adams et al. (2020) investigated how different land-use types influence insect diversity in California. They used insect traps to collect insects across different land-use types, including dense forest, developed areas, urban areas, and natural areas.
 - Your task: Compare insect richness among the different land-use types using the provided dataset. Use an appropriate statistical analysis to determine whether insect richness differs among land-use types and interpret your results.
