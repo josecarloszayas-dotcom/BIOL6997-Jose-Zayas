@@ -4,6 +4,10 @@ author: "Jose Zayas"
 date: "`r Sys.Date()`"
 output: html_document
 ---
+```{r}
+library(OBAMA)
+run_app()
+```
 
 ```{r}
 # Load libraries
