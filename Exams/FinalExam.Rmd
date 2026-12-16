@@ -1,0 +1,135 @@
+---
+title: "ExamFinal"
+author: "Jose Zayas"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Examen Final - Intro to R - José C. Zayas
+
+
+```{r setup, include=FALSE}
+library(ggplot2)
+library(dplyr)
+library(readxl)
+library(tidyverse)
+library(lessR)
+library(readxl)
+library(BSDA)
+library(RVAideMemoire) 
+library(car) 
+library(rstatix) 
+library(coin)
+```
+
+
+## ANOVA
+<br>
+
+
+
+### Land Use and Insect Diversity
+- Adams et al. (2020) investigated how different land-use types influence insect diversity in California. They used insect traps to collect insects across different land-use types, including dense forest, developed areas, urban areas, and natural areas.
+- Your task: Compare insect richness among the different land-use types using the provided dataset. Use an appropriate statistical analysis to determine whether insect richness differs among land-use types and interpret your results.
+
+```{r}
+anovaQ1 <- read_csv("insect_richness.csv")
+
+anova_model <- aov(Richness ~ urbanName, data = anovaQ1)
+
+anova_model
+
+shapiro.test(residuals(anova_model))
+
+summary(anova_model)
+
+anova_summary <- summary(anova_model)
+
+ss_between <- anova_summary[[1]][["Sum Sq"]][1]  
+ss_total <- sum(anova_summary[[1]][["Sum Sq"]]) 
+
+r_squared <- ss_between / ss_total
+print(r_squared)
+
+```
+<br>
+
+
+#### Interpretation: 
+- Adams et al. (2020) investigated how different land-use types influence insect diversity across California. We tested whether insect richness differs among land-use types (Natural, Suburban, Developed, and Dense) using the provided dataset. I performed a one-way ANOVA comparing Richness across urbanName (land type). I also checked the normality of the model residuals using a Shapiro-Wilk test and addtionally calculated the effct size. Insect richness differed significantly among land-use types. However, the Shapiro-Wilk test on the residuals was significant, indicating the normality assumption was not met. All in all land-use type explains about 6% of the variation in insect richness  While the difference in insect richness among land-use types is statistically significant, the effect is modest because most variation is due to other factors.
+
+<br>
+
+
+
+## Correlation
+### Sexual Attractiveness and Survival in Guppies
+- Brooks (2000) investigated the relationship between male sexual attractiveness and offspring survival in guppies (Poecilia reticulata). The study examined whether male attractiveness was associated with different components of reproductive success and offspring fitness.
+- Your task: Using the provided dataset, evaluate the relationship between male attractiveness and survival. Perform an appropriate correlation analysis, visualize the relationship, and interpret your results.
+
+```{r}
+CorrQ2 <- read.csv("fish_guppies.csv")
+
+
+shapiro.test(CorrQ2$fatherOrnament)
+shapiro.test(CorrQ2$sonAttractiveness)
+
+cor.test(CorrQ2$fatherOrnament,
+         CorrQ2$sonAttractiveness,
+         method = "pearson")
+
+cor_result <- cor.test(CorrQ2$fatherOrnament,
+                       CorrQ2$sonAttractiveness,
+                       method = "pearson")
+r_value <- cor_result$estimate
+r_squared <- r_value^2
+r_squared
+
+plot(CorrQ2$fatherOrnament, CorrQ2$sonAttractiveness,
+     xlab = "Father Ornament",
+     ylab = "Son Attractiveness",
+     main = "Male Attractiveness vs. Offspring Survival in Guppies")
+```
+
+
+#### Interpretation: 
+- Brooks (2000) investigated the relationship between male sexual attractiveness and offspring survival in guppies. I began by evaluating whether male attractiveness  is associated with offspring attractiveness/survival using the provided dataset. I checked the normality of both variables with Shapiro-Wilk tests, ran a Pearson correlation test, and calculated the effect size. Male attractiveness and offspring attractiveness were significantly and positively correlated. The Shapiro-Wilk tests showed that both variables were normally distributed. Father ornamentation explains about 38% of the variation in son attractiveness. This suggests that more attractive males produce more attractive/surviving offspring. In summary, the relationship is statistically significant, and the moderate-to-strong positive correlation indicates a biologically meaningful association.
+
+
+
+<br> 
+
+
+## t.test
+### Predation and Horn Length in Horned Lizards
+- Young et al. (2004) investigated whether predation by loggerhead shrikes influences horn length in flat-tailed horned lizards (Phrynosoma mcallii). They compared horn length between lizards that were alive and those that had been killed by predators.
+- Your task: Using the provided dataset, compare horn length between living and predated lizards. Perform an appropriate statistical analysis to determine whether mean horn length differs between the two groups and interpret your results.
+
+
+```{r}
+lizardQ3 <- read.csv("HornedLizards.csv")
+
+shapiro.test(lizardQ3$squamosalHornLength[lizardQ3$Survival == "living"])
+shapiro.test(lizardQ3$squamosalHornLength[lizardQ3$Survival == "killed"])
+
+
+var.test(squamosalHornLength ~ Survival, data = lizardQ3)
+
+t.test(squamosalHornLength ~ Survival,
+       data = lizardQ3,
+       var.equal = TRUE)
+
+t_result <- t.test(squamosalHornLength ~ Survival,
+                   data = lizardQ3,
+                   var.equal = TRUE)
+
+plot(squamosalHornLength ~ factor(Survival),
+     data = lizardQ3,
+     xlab = "Survival Status",
+     ylab = "Squamosal Horn Length (mm)",
+     main = "Horn Length in Living vs. Predated Horned Lizards",
+     col = c("red", "blue"))
+```
+
+#### Interpretation:
+- Young et al. (2004) investigated whether predation by loggerhead shrikes influences horn length in flat-tailed horned lizards. I began by comparing squamosal horn length between living and killed lizards using the provided dataset. I checked normality of each group with Shapiro-Wlk tests, checked equality of variances with an F-test, and ran a two-tailed independent-samples t-test. Mean horn length differed significantly between killed and living lizards. The Shapiro-Wilk tests showed that horn length was not normally distributed in living lizards but was normally distributed in killed lizards, while the F-test showed equal variances. Living lizards had a longer mean horn length (24.28 mm) than killed lizards (21.99 mm). Conclusiely, lizards with shorter horns are more likely to be killed by predators. Its safe to say that the the difference is statistically relevent. 
